@@ -18,12 +18,16 @@
   .it span{min-width:28px;text-align:center;font-weight:700}
   #t{font-weight:700;margin:12px 0}
   .bawah{position:sticky;bottom:0;background:#fff;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+  .ketik{display:flex;gap:8px;max-width:520px;margin:0 auto 12px}
+  .ketik input{flex:1;min-width:0;padding:12px;font-size:16px;border:1px solid #ddd;border-radius:10px}
+  .ketik button{width:64px;background:#fff;color:#D0011B;border:1px solid #D0011B}
 </style>
 </head>
 <body>
 <h1>Scan Barcode MyDevo</h1>
 <video id="v" playsinline muted></video>
 <p id="m">Membuka kamera…</p>
+<div class="ketik"><input id="k" placeholder="Atau ketik kode barcode lalu Enter" autocomplete="off"><button type="button" id="ok">OK</button></div>
 <div id="l"></div>
 <div class="bawah"><div id="t"></div><button id="x">Selesai, kembali ke aplikasi</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
@@ -77,6 +81,18 @@ window.addEventListener('message', function (e) {
 });
 tampilkan([]);
 if (window.opener) window.opener.postMessage({ mydevoMinta: true }, '*');
+
+// Kode yang diketik (atau dari scanner USB) dikirim sama seperti hasil kamera
+var k = document.getElementById('k');
+function kirimKetik() {
+  var kode = k.value.trim();
+  if (!kode) return;
+  k.value = '';
+  terakhir = ''; // kode yang sama boleh dimasukkan lagi
+  kirim(kode);
+}
+document.getElementById('ok').onclick = kirimKetik;
+k.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); kirimKetik(); } };
 
 async function mulai() {
   try {
