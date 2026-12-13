@@ -46,6 +46,16 @@
   .ditolak ol{display:block;counter-reset:n;list-style:none;margin:20px 0;padding:0;text-align:left}
   .ditolak li{counter-increment:n;display:flex;align-items:center;gap:10px;background:#f6f6f7;border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:14px}
   .ditolak li::before{content:counter(n);flex:0 0 24px;height:24px;border-radius:50%;background:#D0011B;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .kanan,.daftar{display:contents}
+  /* Desktop: daftar produk di kiri, kamera di kanan */
+  @media (min-width:900px){
+    #isi:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start;max-width:1100px;margin:0 auto}
+    #isi h1{grid-column:1/-1}
+    .daftar{display:block;grid-column:1;grid-row:2}
+    .kanan{display:block;grid-column:2;grid-row:2;position:sticky;top:16px}
+    .kam,#l,#ps,.ketik,#x{max-width:none;width:100%}
+    .kam video{max-width:none;height:auto;aspect-ratio:4/3}
+  }
 </style>
 </head>
 <body>
@@ -63,6 +73,7 @@
 </div>
 <div id="isi" hidden>
 <h1>Scan Barcode MyDevo</h1>
+<div class="kanan">
 <div class="kam"><video id="v" playsinline muted></video><i class="garis"></i></div>
 <p id="m">Membuka kamera…</p>
 <div id="ps" hidden>
@@ -71,8 +82,11 @@
   <div class="psb"><button type="button" id="pok">Pasang &amp; masukkan keranjang</button><button type="button" id="plw">Lewati</button></div>
 </div>
 <div class="ketik"><input id="k" placeholder="Atau ketik kode barcode lalu Enter" autocomplete="off"><button type="button" id="ok">OK</button></div>
+</div>
+<div class="daftar">
 <div id="l"></div>
 <div class="bawah"><div id="t"></div><button id="x">Selesai, kembali ke aplikasi</button></div>
+</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
