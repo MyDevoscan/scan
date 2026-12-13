@@ -53,7 +53,12 @@
 <script>
 var v = document.getElementById('v'), m = document.getElementById('m');
 var terakhir = '', waktu = 0, cv = document.createElement('canvas');
-document.getElementById('x').onclick = function () { window.close(); };
+// Selesai: minta aplikasi membuka keranjang, baru halaman kamera ditutup
+document.getElementById('x').onclick = function () {
+  if (!window.opener) return window.close();
+  window.opener.postMessage({ mydevoSelesai: true }, '*');
+  setTimeout(function () { window.close(); }, 1500); // cadangan bila aplikasi tidak menjawab
+};
 
 function kirim(kode) {
   var now = Date.now();
@@ -98,6 +103,7 @@ window.addEventListener('message', function (e) {
   if (!window.opener || e.source !== window.opener || !e.data) return;
   if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) return;
   if (e.data.mydevoKeranjang) buka();
+  if (e.data.mydevoTutup) return window.close();
   if (e.data.mydevoHasil) m.textContent = e.data.mydevoHasil;
   if (e.data.mydevoKeranjang) tampilkan(e.data.mydevoKeranjang);
   if ('mydevoPasang' in e.data) pasang(e.data.mydevoPasang);
