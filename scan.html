@@ -27,6 +27,11 @@
   .garis{display:none;position:absolute;left:8%;right:8%;top:15%;height:2px;background:#FF1E2D;box-shadow:0 0 8px 2px rgba(255,30,45,.75);pointer-events:none;animation:jalan 1.8s ease-in-out infinite alternate}
   .kam.on .garis{display:block}
   @keyframes jalan{to{top:85%}}
+  #ps{max-width:520px;margin:0 auto 12px;padding:12px;text-align:left;background:#FFF1F2;border:1px solid #F5B5BC;border-radius:12px;box-sizing:border-box}
+  #ps select{width:100%;margin:10px 0;padding:11px;font-size:16px;border:1px solid #ddd;border-radius:10px;background:#fff}
+  .psb{display:flex;gap:8px}
+  .psb button{font-size:14px;padding:12px}
+  #plw{width:auto;background:#fff;color:#D0011B;border:1px solid #D0011B}
 </style>
 </head>
 <body>
@@ -35,6 +40,11 @@
 <h1>Scan Barcode MyDevo</h1>
 <div class="kam"><video id="v" playsinline muted></video><i class="garis"></i></div>
 <p id="m">Membuka kamera…</p>
+<div id="ps" hidden>
+  <div>Barcode <b id="pk"></b> belum terdaftar. Pasang ke produk:</div>
+  <select id="pp"></select>
+  <div class="psb"><button type="button" id="pok">Pasang &amp; masukkan keranjang</button><button type="button" id="plw">Lewati</button></div>
+</div>
 <div class="ketik"><input id="k" placeholder="Atau ketik kode barcode lalu Enter" autocomplete="off"><button type="button" id="ok">OK</button></div>
 <div id="l"></div>
 <div class="bawah"><div id="t"></div><button id="x">Selesai, kembali ke aplikasi</button></div>
@@ -90,8 +100,30 @@ window.addEventListener('message', function (e) {
   if (e.data.mydevoKeranjang) buka();
   if (e.data.mydevoHasil) m.textContent = e.data.mydevoHasil;
   if (e.data.mydevoKeranjang) tampilkan(e.data.mydevoKeranjang);
+  if ('mydevoPasang' in e.data) pasang(e.data.mydevoPasang);
 });
 tampilkan([]);
+
+// Kotak "barcode belum terdaftar": pilih produk lalu pasang
+var ps = document.getElementById('ps'), pp = document.getElementById('pp'), pok = document.getElementById('pok');
+function pasang(d) {
+  pok.disabled = false;
+  if (!d) { ps.hidden = true; return; }
+  if (!ps.hidden && document.getElementById('pk').textContent === d.kode) return; // pilihan jangan direset
+  document.getElementById('pk').textContent = d.kode;
+  pp.innerHTML = '';
+  pp.add(new Option('— Pilih produk —', ''));
+  d.produk.forEach(function (p) { pp.add(new Option(p.nama, p.id)); });
+  ps.hidden = false;
+  ps.scrollIntoView({ block: 'nearest' });
+}
+pok.onclick = function () {
+  if (!pp.value) { m.textContent = 'Pilih produknya dulu'; return; }
+  pok.disabled = true;
+  m.textContent = 'Memasang barcode…';
+  window.opener.postMessage({ mydevoPilih: pp.value }, '*');
+};
+document.getElementById('plw').onclick = function () { window.opener.postMessage({ mydevoLewati: true }, '*'); };
 
 var terbuka = false, coba = 0;
 function buka() {
