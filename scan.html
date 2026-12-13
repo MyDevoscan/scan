@@ -69,6 +69,10 @@
   #bayar{display:flex;gap:6px}
   #bayar button{flex:1;min-width:0;padding:9px 4px;font-size:13px;background:#fff;color:#111;border:1px solid #ddd}
   #bayar button.on{background:#D0011B;border-color:#D0011B;color:#fff}
+  #data input,#data select{height:38px}
+  #data select{width:100%;padding:0 8px;font-size:16px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#111}
+  #bon:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+  #bon .penuh{grid-column:1/-1}
   /* isian pembeli dan Simpan Penjualan hanya untuk browser komputer */
   @media (max-width:899px){ #data,#s,#sm{display:none!important} }
   /* HP: ukuran kotak kamera */
@@ -97,6 +101,7 @@
     .kanan{top:10px;max-height:calc(100vh - 20px);overflow-y:auto}
     .kam video{max-width:none;height:clamp(120px,calc(100vh - 385px),320px)}
     .kanan:has(#ps:not([hidden])) video{height:120px}
+    .kanan:has(#bon:not([hidden])) video{height:clamp(70px,calc(100vh - 515px),220px)}
     #m{min-height:22px;margin:8px 0}
     .ketik{margin-bottom:0}
     .ketik input{padding:8px 12px}
@@ -136,6 +141,11 @@
   <label for="d-cat">Catatan</label><input id="d-cat" data-k="cat" placeholder="Opsional" autocomplete="off">
   <label>Pembayaran</label>
   <div id="bayar"><button type="button" class="on">Tunai</button><button type="button">Transfer</button><button type="button">QRIS</button><button type="button">Bon</button></div>
+  <div id="bon" hidden>
+    <div><label for="d-dp">Uang muka</label><input id="d-dp" data-k="dp" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+    <div><label for="d-via">Uang muka via</label><select id="d-via" data-k="via"><option>Tunai</option><option>Transfer</option><option>QRIS</option></select></div>
+    <div class="penuh"><label for="d-tempo">Jatuh tempo</label><input id="d-tempo" data-k="tempo" type="date"></div>
+  </div>
 </div>
 <div class="daftar">
 <div class="kepala"><h2>Daftar Belanja</h2><span id="jml">0 barang</span></div>
@@ -222,11 +232,21 @@ function keProduk(el) {
 // Data pembeli: tiap perubahan langsung dikirim ke form keranjang di aplikasi
 var data = document.getElementById('data'), tombolBayar = document.querySelectorAll('#bayar button');
 function kirimData(d) { if (window.opener) window.opener.postMessage({ mydevoData: d }, '*'); }
-function pilihBayar(nama) { tombolBayar.forEach(function (b) { b.classList.toggle('on', b.textContent === nama); }); }
+function pilihBayar(nama) {
+  tombolBayar.forEach(function (b) { b.classList.toggle('on', b.textContent === nama); });
+  document.getElementById('bon').hidden = nama !== 'Bon';
+}
+var via = document.getElementById('d-via');
 data.oninput = function (e) { var d = {}; d[e.target.dataset.k] = e.target.value; kirimData(d); };
 tombolBayar.forEach(function (b) { b.onclick = function () { pilihBayar(b.textContent); kirimData({ bayar: b.textContent }); }; });
 function isiData(d) {
-  data.querySelectorAll('input').forEach(function (i) { if (i !== document.activeElement) i.value = d[i.dataset.k] || ''; });
+  if (d.viaOpsi && d.viaOpsi.length && via !== document.activeElement) {
+    via.innerHTML = '';
+    d.viaOpsi.forEach(function (n) { via.add(new Option(n, n)); });
+  }
+  data.querySelectorAll('input,select').forEach(function (i) {
+    if (i !== document.activeElement) i.value = d[i.dataset.k] || (i === via ? via.options[0].value : '');
+  });
   if (d.bayar) pilihBayar(d.bayar);
 }
 // Komputer: isian ada di bawah kamera, tombol bawah bernama Keluar
@@ -253,6 +273,7 @@ function hasilSimpan(h) {
   selesaiSimpan(h.pesan);
   if (!h.ok) return;
   data.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+  via.selectedIndex = 0;
   pilihBayar('Tunai');
   kirimData({ bayar: 'Tunai' });
 }
