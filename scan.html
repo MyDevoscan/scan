@@ -33,8 +33,11 @@
   .psb button{font-size:14px;padding:12px}
   #plw{width:auto;background:#fff;color:#D0011B;border:1px solid #D0011B}
   button{cursor:pointer;transition:background-color .15s}
-  #x:hover{background:#8F0012}
-  #x:active{background:#6E000E}
+  #s:hover,#x:hover{background:#8F0012}
+  #s:active,#x:active{background:#6E000E}
+  #s:disabled{opacity:.6;cursor:default}
+  #sm{font-weight:600;font-size:14px;margin-bottom:8px}
+  #sm:empty{display:none}
   #kunci{min-height:calc(100vh - 32px);display:flex;align-items:center;justify-content:center}
   #kunci[hidden]{display:none}
   .kartu{width:100%;max-width:380px;box-sizing:border-box;padding:32px 24px;border:1px solid #F1D9DB;border-radius:20px;box-shadow:0 12px 32px rgba(208,1,27,.10)}
@@ -59,6 +62,15 @@
   .it.baru{background:#FFF1F2;border-color:#D0011B}
   #t{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:520px;box-sizing:border-box;margin:8px auto 10px;padding:14px 16px;background:#FFF1F2;border-radius:14px;color:#666;font-weight:400}
   #t b{color:#D0011B;font-size:22px}
+  /* Data pembeli */
+  #data{max-width:520px;margin:0 auto 8px;text-align:left}
+  #data label{display:block;font-size:13px;color:#666;margin:8px 0 3px}
+  #data input{display:block;width:100%;box-sizing:border-box;padding:8px 12px;font-size:16px;border:1px solid #ddd;border-radius:10px}
+  #bayar{display:flex;gap:6px}
+  #bayar button{flex:1;min-width:0;padding:9px 4px;font-size:13px;background:#fff;color:#111;border:1px solid #ddd}
+  #bayar button.on{background:#D0011B;border-color:#D0011B;color:#fff}
+  /* isian pembeli dan Simpan Penjualan hanya untuk browser komputer */
+  @media (max-width:899px){ #data,#s,#sm{display:none!important} }
   /* HP: ukuran kotak kamera */
   @media (max-width:899px){
     .kam video{height:auto;aspect-ratio:2/1;max-height:35vh}
@@ -72,8 +84,21 @@
     .daftar{display:block;grid-column:1;grid-row:2}
     .kepala,#t{max-width:none}
     .kanan{display:block;grid-column:2;grid-row:2;position:sticky;top:16px}
-    .kam,#l,#ps,.ketik,#x{max-width:none;width:100%}
-    .kam video{max-width:none;height:auto;aspect-ratio:4/3}
+    .kam,#l,#ps,.ketik,#s,#x,#data{max-width:none;width:100%}
+    #x{margin-top:8px;background:#fff;color:#D0011B;border:1px solid #D0011B}
+    #x:hover,#x:active{background:#FFF1F2}
+    /* tinggi kamera mengikuti tinggi layar supaya halaman pas tanpa gulir */
+    body{padding:10px 16px}
+    #isi h1{margin:0 0 8px}
+    #kunci{min-height:calc(100vh - 20px)}
+    .kanan{top:10px;max-height:calc(100vh - 20px);overflow-y:auto}
+    .kam video{max-width:none;height:clamp(120px,calc(100vh - 385px),320px)}
+    .kanan:has(#ps:not([hidden])) video{height:120px}
+    #m{min-height:22px;margin:8px 0}
+    .ketik{margin-bottom:0}
+    .ketik input{padding:8px 12px}
+    .ketik button{padding:9px}
+    #data label{margin-top:6px}
   }
 </style>
 </head>
@@ -102,24 +127,32 @@
 </div>
 <div class="ketik"><input id="k" placeholder="Atau ketik kode barcode lalu Enter" autocomplete="off"><button type="button" id="ok">OK</button></div>
 </div>
+<div id="data">
+  <label for="d-nama">Nama Pembeli (opsional)</label><input id="d-nama" data-k="nama" placeholder="Bu Siti" autocomplete="off">
+  <label for="d-hp">No. WhatsApp (opsional)</label><input id="d-hp" data-k="hp" type="tel" inputmode="tel" placeholder="08123456789" autocomplete="off">
+  <label for="d-cat">Catatan</label><input id="d-cat" data-k="cat" placeholder="Opsional" autocomplete="off">
+  <label>Pembayaran</label>
+  <div id="bayar"><button type="button" class="on">Tunai</button><button type="button">Transfer</button><button type="button">QRIS</button><button type="button">Bon</button></div>
+</div>
 <div class="daftar">
 <div class="kepala"><h2>Daftar Belanja</h2><span id="jml">0 barang</span></div>
 <div id="l"></div>
-<div class="bawah"><div id="t"></div><button id="x">Selesai, kembali ke aplikasi</button></div>
+<div class="bawah"><div id="t"></div><div id="sm" role="status"></div><button type="button" id="s">Simpan Penjualan</button><button type="button" id="x">Selesai, kembali ke aplikasi</button></div>
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
 var v = document.getElementById('v'), m = document.getElementById('m');
-var menunggu = false, lama = {}, terakhir = '', waktu = 0, cv = document.createElement('canvas');
-// Selesai: minta aplikasi membuka keranjang, baru halaman kamera ditutup
+var menyimpan = false, menunggu = false, lama = {}, terakhir = '', waktu = 0, cv = document.createElement('canvas');
+// Selesai (HP) membuka keranjang, Keluar (komputer) membuka halaman Transaksi; lalu halaman kamera ditutup
 document.getElementById('x').onclick = function () {
   if (!window.opener) return window.close();
-  window.opener.postMessage({ mydevoSelesai: true }, '*');
+  window.opener.postMessage(window.matchMedia('(min-width:900px)').matches ? { mydevoKeluar: true } : { mydevoSelesai: true }, '*');
   setTimeout(function () { window.close(); }, 1500); // cadangan bila aplikasi tidak menjawab
 };
 
 function kirim(kode) {
+  if (menyimpan) return; // tunggu penyimpanan selesai
   var now = Date.now();
   // Kode yang sama masih di depan kamera: abaikan
   if (kode === terakhir && now - waktu < 1500) { waktu = now; return; }
@@ -183,12 +216,52 @@ function keProduk(el) {
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+// Data pembeli: tiap perubahan langsung dikirim ke form keranjang di aplikasi
+var data = document.getElementById('data'), tombolBayar = document.querySelectorAll('#bayar button');
+function kirimData(d) { if (window.opener) window.opener.postMessage({ mydevoData: d }, '*'); }
+function pilihBayar(nama) { tombolBayar.forEach(function (b) { b.classList.toggle('on', b.textContent === nama); }); }
+data.oninput = function (e) { var d = {}; d[e.target.dataset.k] = e.target.value; kirimData(d); };
+tombolBayar.forEach(function (b) { b.onclick = function () { pilihBayar(b.textContent); kirimData({ bayar: b.textContent }); }; });
+function isiData(d) {
+  data.querySelectorAll('input').forEach(function (i) { if (i !== document.activeElement) i.value = d[i.dataset.k] || ''; });
+  if (d.bayar) pilihBayar(d.bayar);
+}
+// Komputer: isian ada di bawah kamera, tombol bawah bernama Keluar
+var lebar = window.matchMedia('(min-width:900px)');
+function aturTampilan() { document.getElementById('x').textContent = lebar.matches ? 'Keluar' : 'Selesai, kembali ke aplikasi'; }
+document.querySelector('.kanan').appendChild(data);
+lebar.addEventListener('change', aturTampilan);
+aturTampilan();
+
+// Simpan Penjualan: disimpan oleh aplikasi, halaman ini tetap terbuka
+var s = document.getElementById('s'), sm = document.getElementById('sm'), batas;
+function selesaiSimpan(teks) {
+  clearTimeout(batas);
+  menyimpan = false; s.disabled = false; s.textContent = 'Simpan Penjualan';
+  sm.textContent = teks;
+}
+s.onclick = function () {
+  if (!window.opener) { sm.textContent = 'Tidak tersambung ke aplikasi.'; return; }
+  menyimpan = true; s.disabled = true; s.textContent = 'Menyimpan…'; sm.textContent = '';
+  window.opener.postMessage({ mydevoSimpan: true }, '*');
+  batas = setTimeout(function () { selesaiSimpan('Belum ada jawaban. Cek Riwayat di aplikasi sebelum menyimpan lagi.'); }, 30000);
+};
+function hasilSimpan(h) {
+  selesaiSimpan(h.pesan);
+  if (!h.ok) return;
+  data.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+  pilihBayar('Tunai');
+  kirimData({ bayar: 'Tunai' });
+}
+
 window.addEventListener('message', function (e) {
   // Hanya aplikasi (yang sudah login) di server Google yang boleh membuka halaman ini
   if (!window.opener || e.source !== window.opener || !e.data) return;
   if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) return;
   if (e.data.mydevoKeranjang) buka();
   if (e.data.mydevoTutup) return window.close();
+  if (e.data.mydevoData) isiData(e.data.mydevoData);
+  if (e.data.mydevoSimpan) hasilSimpan(e.data.mydevoSimpan);
   if (e.data.mydevoHasil) m.textContent = e.data.mydevoHasil;
   if (e.data.mydevoKeranjang) tampilkan(e.data.mydevoKeranjang);
   if ('mydevoPasang' in e.data) pasang(e.data.mydevoPasang);
