@@ -85,7 +85,10 @@
     .kepala,#t{max-width:none}
     .kanan{display:block;grid-column:2;grid-row:2;position:sticky;top:16px}
     .kam,#l,#ps,.ketik,#s,#x,#data{max-width:none;width:100%}
-    #x{margin-top:8px;background:#fff;color:#D0011B;border:1px solid #D0011B}
+    /* Simpan di kiri, Keluar di kanan, sama besar */
+    .bawah{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+    .bawah #t,.bawah #sm{grid-column:1/-1;width:100%}
+    #x{background:#fff;color:#D0011B;border:1px solid #D0011B}
     #x:hover,#x:active{background:#FFF1F2}
     /* tinggi kamera mengikuti tinggi layar supaya halaman pas tanpa gulir */
     body{padding:10px 16px}
