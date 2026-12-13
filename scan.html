@@ -21,11 +21,17 @@
   .ketik{display:flex;gap:8px;max-width:520px;margin:0 auto 12px}
   .ketik input{flex:1;min-width:0;padding:12px;font-size:16px;border:1px solid #ddd;border-radius:10px}
   .ketik button{width:64px;background:#fff;color:#D0011B;border:1px solid #D0011B}
+  .kam{position:relative;max-width:520px;margin:0 auto}
+  .kam video{display:block;margin:0}
+  /* garis merah scan: tampil hanya saat kamera menyala */
+  .garis{display:none;position:absolute;left:8%;right:8%;top:15%;height:2px;background:#FF1E2D;box-shadow:0 0 8px 2px rgba(255,30,45,.75);pointer-events:none;animation:jalan 1.8s ease-in-out infinite alternate}
+  .kam.on .garis{display:block}
+  @keyframes jalan{to{top:85%}}
 </style>
 </head>
 <body>
 <h1>Scan Barcode MyDevo</h1>
-<video id="v" playsinline muted></video>
+<div class="kam"><video id="v" playsinline muted></video><i class="garis"></i></div>
 <p id="m">Membuka kamera…</p>
 <div class="ketik"><input id="k" placeholder="Atau ketik kode barcode lalu Enter" autocomplete="off"><button type="button" id="ok">OK</button></div>
 <div id="l"></div>
@@ -98,6 +104,7 @@ async function mulai() {
   try {
     v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
     await v.play();
+    v.parentNode.classList.add('on');
   } catch (e) { m.textContent = 'Kamera tidak bisa dibuka (' + e.name + '). Izinkan kamera lalu muat ulang.'; return; }
 
   var det = null, zx = null;
