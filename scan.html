@@ -47,15 +47,30 @@
   .ditolak li{counter-increment:n;display:flex;align-items:center;gap:10px;background:#f6f6f7;border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:14px}
   .ditolak li::before{content:counter(n);flex:0 0 24px;height:24px;border-radius:50%;background:#D0011B;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
   .kanan,.daftar{display:contents}
+  /* Daftar Belanja */
+  .kepala{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:520px;margin:4px auto 12px;text-align:left}
+  .kepala h2{margin:0;font-size:19px}
+  #jml{background:#FFF1F2;color:#D0011B;font-weight:700;font-size:13px;padding:6px 12px;border-radius:99px;white-space:nowrap}
+  .kosong{border:2px dashed #ddd;border-radius:16px;padding:26px 16px;margin-bottom:8px;text-align:center}
+  .kosong i{display:block;font-style:normal;font-size:44px;line-height:1.2;margin-bottom:8px}
+  .kosong b{display:block;margin-bottom:4px}
+  .kosong small{color:#777;font-size:14px}
+  .it{border:2px solid transparent;transition:background-color .4s,border-color .4s}
+  .it.baru{background:#FFF1F2;border-color:#D0011B}
+  #t{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:520px;box-sizing:border-box;margin:8px auto 10px;padding:14px 16px;background:#FFF1F2;border-radius:14px;color:#666;font-weight:400}
+  #t b{color:#D0011B;font-size:22px}
   /* HP: ukuran kotak kamera */
   @media (max-width:899px){
     .kam video{height:auto;aspect-ratio:2/1;max-height:35vh}
+    /* kamera tetap terlihat saat halaman turun ke produk */
+    .kam{position:sticky;top:0;z-index:2;background:#fff;padding:6px 0}
   }
   /* Desktop: daftar produk di kiri, kamera di kanan */
   @media (min-width:900px){
     #isi:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start;max-width:1100px;margin:0 auto}
     #isi h1{grid-column:1/-1}
     .daftar{display:block;grid-column:1;grid-row:2}
+    .kepala,#t{max-width:none}
     .kanan{display:block;grid-column:2;grid-row:2;position:sticky;top:16px}
     .kam,#l,#ps,.ketik,#x{max-width:none;width:100%}
     .kam video{max-width:none;height:auto;aspect-ratio:4/3}
@@ -88,6 +103,7 @@
 <div class="ketik"><input id="k" placeholder="Atau ketik kode barcode lalu Enter" autocomplete="off"><button type="button" id="ok">OK</button></div>
 </div>
 <div class="daftar">
+<div class="kepala"><h2>Daftar Belanja</h2><span id="jml">0 barang</span></div>
 <div id="l"></div>
 <div class="bawah"><div id="t"></div><button id="x">Selesai, kembali ke aplikasi</button></div>
 </div>
@@ -95,7 +111,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
 var v = document.getElementById('v'), m = document.getElementById('m');
-var terakhir = '', waktu = 0, cv = document.createElement('canvas');
+var menunggu = false, lama = {}, terakhir = '', waktu = 0, cv = document.createElement('canvas');
 // Selesai: minta aplikasi membuka keranjang, baru halaman kamera ditutup
 document.getElementById('x').onclick = function () {
   if (!window.opener) return window.close();
@@ -108,6 +124,7 @@ function kirim(kode) {
   // Kode yang sama masih di depan kamera: abaikan
   if (kode === terakhir && now - waktu < 1500) { waktu = now; return; }
   terakhir = kode; waktu = now;
+  menunggu = true; // gulir ke produk begitu masuk keranjang
   if (navigator.vibrate) navigator.vibrate(80);
   if (!window.opener) { m.textContent = 'Tidak tersambung ke aplikasi. Buka halaman ini lewat tombol "Buka kamera scan".'; return; }
   m.textContent = 'Terbaca: ' + kode + ' …';
@@ -127,9 +144,13 @@ function buat(tag, teks, induk) {
 function tampilkan(isi) {
   var l = document.getElementById('l'), total = 0, jumlah = 0;
   l.innerHTML = '';
+  var sekarang = {}, baru = null;
   isi.forEach(function (i) {
     total += i.harga * i.qty; jumlah += i.qty;
     var baris = buat('section', '', l); baris.className = 'it';
+    var kunci = i.id + '|' + i.unit;
+    sekarang[kunci] = i.qty;
+    if (menunggu && i.qty > (lama[kunci] || 0)) baru = baris;
     var info = buat('div', '', baris);
     buat('b', i.nama + (i.unit === 'DUS' ? ' · dus' : ''), info);
     buat('small', rp(i.harga) + ' / ' + i.satuan, info);
@@ -138,7 +159,28 @@ function tampilkan(isi) {
     buat('span', i.qty, baris);
     buat('button', '+', baris).onclick = function () { ubah(1); };
   });
-  document.getElementById('t').textContent = jumlah ? 'Keranjang: ' + jumlah + ' barang · ' + rp(total) : 'Belum ada barang. Scan barcode untuk menambah.';
+  document.getElementById('jml').textContent = jumlah + ' barang';
+  if (!isi.length) {
+    var kosong = buat('div', '', l); kosong.className = 'kosong';
+    buat('i', '🛒', kosong);
+    buat('b', 'Keranjang masih kosong', kosong);
+    buat('small', 'Scan barcode untuk menambah barang', kosong);
+  }
+  var t = document.getElementById('t');
+  t.textContent = '';
+  buat('span', 'Total belanja', t);
+  buat('b', rp(total), t);
+  lama = sekarang;
+  if (baru) { menunggu = false; keProduk(baru); }
+}
+
+// Turun ke produk yang baru masuk, tanpa tertutup kamera (atas) atau total (bawah)
+function keProduk(el) {
+  el.classList.add('baru');
+  var hp = window.innerWidth < 900;
+  el.style.scrollMarginTop = (hp ? document.querySelector('.kam').offsetHeight + 8 : 16) + 'px';
+  el.style.scrollMarginBottom = document.querySelector('.bawah').offsetHeight + 8 + 'px';
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 window.addEventListener('message', function (e) {
@@ -169,6 +211,7 @@ function pasang(d) {
 pok.onclick = function () {
   if (!pp.value) { m.textContent = 'Pilih produknya dulu'; return; }
   pok.disabled = true;
+  menunggu = true;
   m.textContent = 'Memasang barcode…';
   window.opener.postMessage({ mydevoPilih: pp.value }, '*');
 };
