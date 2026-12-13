@@ -119,12 +119,13 @@
     .kanan:has(#ps[hidden]):has(#bon:not([hidden])) video{height:clamp(120px,calc(100vh - 400px),300px)}
   }
   /* kontrol kamera (khusus komputer): pilih kamera, zoom, fokus ulang, kedip hijau saat terbaca */
+  .kam::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:14px;border:4px solid #22C55E;opacity:0;pointer-events:none;transition:opacity .25s}
+  .kam.ok::after{opacity:1}
+  @media (max-width:899px){ .kam::after{top:6px;bottom:6px} } /* HP: kotak kamera punya padding 6px atas-bawah */
   .kctl{display:none}
   @media (min-width:900px){
     .kam{overflow:hidden;border-radius:14px}
     .kam video{cursor:crosshair}
-    .kam::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:14px;border:4px solid #22C55E;opacity:0;pointer-events:none;transition:opacity .25s}
-    .kam.ok::after{opacity:1}
     .kctl{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;display:flex;align-items:center;justify-content:flex-end;gap:8px}
     .kctl[hidden]{display:none}
     .kctl select,.kctl label,.kctl button{background:rgba(0,0,0,.62);color:#fff;border:0;border-radius:8px;font-size:13px}
@@ -408,7 +409,7 @@ function bunyi() {
     audio = audio || new A();
     if (audio.state === 'suspended') audio.resume();
     var o = audio.createOscillator(), g = audio.createGain();
-    o.type = 'square'; o.frequency.value = 1000; g.gain.value = 0.06;
+    o.type = 'square'; o.frequency.value = 1000; g.gain.value = 0.12;
     o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.08);
   } catch (e) {}
 }
@@ -611,8 +612,16 @@ document.getElementById('kamsel').onchange = async function () {
 };
 if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', segarDaftar);
 window.addEventListener('pagehide', tutupKamera);
-// bunyi butuh interaksi pertama di halaman ini; buka kuncinya begitu ada klik/tombol
-['pointerdown', 'keydown'].forEach(function (n) { window.addEventListener(n, function () { try { if (audio && audio.state === 'suspended') audio.resume(); } catch (e) {} }, { once: true }); });
+// Bunyi butuh interaksi pertama di halaman ini (aturan browser, HP maupun komputer): buat & buka AudioContext saat sentuhan/klik pertama
+function bukaAudio() {
+  try {
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    audio = audio || new A();
+    if (audio.state === 'suspended') audio.resume();
+    if (audio.state === 'running') ['pointerdown', 'touchstart', 'keydown'].forEach(function (n) { window.removeEventListener(n, bukaAudio, true); });
+  } catch (e) {}
+}
+['pointerdown', 'touchstart', 'keydown'].forEach(function (n) { window.addEventListener(n, bukaAudio, true); });
 
 async function mulai() {
   try { await bukaKamera(idTersimpan()); }
