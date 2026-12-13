@@ -100,8 +100,10 @@
     #kunci{min-height:calc(100vh - 20px)}
     .kanan{top:10px;max-height:calc(100vh - 20px);overflow-y:auto}
     .kam video{max-width:none;height:clamp(120px,calc(100vh - 385px),320px)}
-    .kanan:has(#ps:not([hidden])) video{height:120px}
-    .kanan:has(#bon:not([hidden])) video{height:clamp(70px,calc(100vh - 515px),220px)}
+    /* barcode belum terdaftar: isian pembeli disembunyikan dulu supaya pas tanpa gulir */
+    .kanan:has(#ps:not([hidden])) #data{display:none}
+    #ps{margin-bottom:8px}
+    .kanan:has(#ps[hidden]):has(#bon:not([hidden])) video{height:clamp(70px,calc(100vh - 515px),220px)}
     #m{min-height:22px;margin:8px 0}
     .ketik{margin-bottom:0}
     .ketik input{padding:8px 12px}
