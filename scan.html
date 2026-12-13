@@ -106,9 +106,17 @@
     .kanan:has(#ps[hidden]):has(#bon:not([hidden])) video{height:clamp(70px,calc(100vh - 515px),220px)}
     #m{min-height:22px;margin:8px 0}
     .ketik{margin-bottom:0}
+    .kanan:has(#ps:not([hidden])) video{height:clamp(120px,calc(100vh - 300px),420px)}
     .ketik input{padding:8px 12px}
     .ketik button{padding:9px}
     #data label{margin-top:6px}
+  }
+  /* layar PC lebar: Nama, WhatsApp, Catatan sebaris supaya kamera bisa lebih tinggi */
+  @media (min-width:1100px){
+    .tiga{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px}
+    .tiga label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .kanan:has(#ps[hidden]) video{height:clamp(150px,calc(100vh - 270px),420px)}
+    .kanan:has(#ps[hidden]):has(#bon:not([hidden])) video{height:clamp(120px,calc(100vh - 400px),300px)}
   }
 </style>
 </head>
@@ -138,9 +146,11 @@
 <div class="ketik"><input id="k" placeholder="Atau ketik kode barcode lalu Enter" autocomplete="off"><button type="button" id="ok">OK</button></div>
 </div>
 <div id="data">
-  <label for="d-nama">Nama Pembeli (opsional)</label><input id="d-nama" data-k="nama" placeholder="Bu Siti" autocomplete="off">
-  <label for="d-hp">No. WhatsApp (opsional)</label><input id="d-hp" data-k="hp" type="tel" inputmode="tel" placeholder="08123456789" autocomplete="off">
-  <label for="d-cat">Catatan</label><input id="d-cat" data-k="cat" placeholder="Opsional" autocomplete="off">
+  <div class="tiga">
+    <div><label for="d-nama">Nama Pembeli (opsional)</label><input id="d-nama" data-k="nama" placeholder="Bu Siti" autocomplete="off"></div>
+    <div><label for="d-hp">No. WhatsApp (opsional)</label><input id="d-hp" data-k="hp" type="tel" inputmode="tel" placeholder="08123456789" autocomplete="off"></div>
+    <div><label for="d-cat">Catatan</label><input id="d-cat" data-k="cat" placeholder="Opsional" autocomplete="off"></div>
+  </div>
   <label>Pembayaran</label>
   <div id="bayar"><button type="button" class="on">Tunai</button><button type="button">Transfer</button><button type="button">QRIS</button><button type="button">Bon</button></div>
   <div id="bon" hidden>
