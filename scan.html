@@ -35,10 +35,32 @@
   button{cursor:pointer;transition:background-color .15s}
   #x:hover{background:#8F0012}
   #x:active{background:#6E000E}
+  #kunci{min-height:calc(100vh - 32px);display:flex;align-items:center;justify-content:center}
+  #kunci[hidden]{display:none}
+  .kartu{width:100%;max-width:380px;box-sizing:border-box;padding:32px 24px;border:1px solid #F1D9DB;border-radius:20px;box-shadow:0 12px 32px rgba(208,1,27,.10)}
+  .ikon{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:#FFF1F2;display:flex;align-items:center;justify-content:center}
+  .ikon svg{width:32px;height:32px;fill:none;stroke:#D0011B;stroke-width:2;stroke-linecap:round}
+  .kartu h1{font-size:20px;margin:0 0 6px}
+  .kartu p{min-height:0;margin:0;font-weight:400;color:#666;line-height:1.5}
+  .kartu ol{display:none}
+  .ditolak ol{display:block;counter-reset:n;list-style:none;margin:20px 0;padding:0;text-align:left}
+  .ditolak li{counter-increment:n;display:flex;align-items:center;gap:10px;background:#f6f6f7;border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:14px}
+  .ditolak li::before{content:counter(n);flex:0 0 24px;height:24px;border-radius:50%;background:#D0011B;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
-<div id="kunci"><h1>Scan Barcode MyDevo</h1><p id="kp">Memeriksa login…</p></div>
+<div id="kunci">
+  <div class="kartu">
+    <div class="ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1>Scan Barcode MyDevo</h1>
+    <p id="kp">Memeriksa login…</p>
+    <ol>
+      <li>Login ke aplikasi MyDevo</li>
+      <li><span>Buka menu Transaksi, tekan <b>Scan Barcode</b></span></li>
+      <li><span>Tekan <b>Buka kamera scan</b></span></li>
+    </ol>
+  </div>
+</div>
 <div id="isi" hidden>
 <h1>Scan Barcode MyDevo</h1>
 <div class="kam"><video id="v" playsinline muted></video><i class="garis"></i></div>
@@ -143,7 +165,8 @@ function buka() {
   mulai();
 }
 function tolak() {
-  document.getElementById('kp').textContent = 'Halaman ini hanya bisa dibuka dari aplikasi MyDevo. Login dulu, lalu tekan Scan Barcode → Buka kamera scan.';
+  document.getElementById('kp').textContent = 'Halaman ini hanya bisa dibuka dari aplikasi MyDevo.';
+  document.getElementById('kunci').className = 'ditolak';
 }
 (function minta() {
   if (terbuka) return;
