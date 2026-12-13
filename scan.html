@@ -30,12 +30,15 @@
 </style>
 </head>
 <body>
+<div id="kunci"><h1>Scan Barcode MyDevo</h1><p id="kp">Memeriksa login…</p></div>
+<div id="isi" hidden>
 <h1>Scan Barcode MyDevo</h1>
 <div class="kam"><video id="v" playsinline muted></video><i class="garis"></i></div>
 <p id="m">Membuka kamera…</p>
 <div class="ketik"><input id="k" placeholder="Atau ketik kode barcode lalu Enter" autocomplete="off"><button type="button" id="ok">OK</button></div>
 <div id="l"></div>
 <div class="bawah"><div id="t"></div><button id="x">Selesai, kembali ke aplikasi</button></div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
 var v = document.getElementById('v'), m = document.getElementById('m');
@@ -81,12 +84,32 @@ function tampilkan(isi) {
 }
 
 window.addEventListener('message', function (e) {
-  if (e.source !== window.opener || !e.data) return;
+  // Hanya aplikasi (yang sudah login) di server Google yang boleh membuka halaman ini
+  if (!window.opener || e.source !== window.opener || !e.data) return;
+  if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) return;
+  if (e.data.mydevoKeranjang) buka();
   if (e.data.mydevoHasil) m.textContent = e.data.mydevoHasil;
   if (e.data.mydevoKeranjang) tampilkan(e.data.mydevoKeranjang);
 });
 tampilkan([]);
-if (window.opener) window.opener.postMessage({ mydevoMinta: true }, '*');
+
+var terbuka = false, coba = 0;
+function buka() {
+  if (terbuka) return;
+  terbuka = true;
+  document.getElementById('kunci').hidden = true;
+  document.getElementById('isi').hidden = false;
+  mulai();
+}
+function tolak() {
+  document.getElementById('kp').textContent = 'Halaman ini hanya bisa dibuka dari aplikasi MyDevo. Login dulu, lalu tekan Scan Barcode → Buka kamera scan.';
+}
+(function minta() {
+  if (terbuka) return;
+  if (!window.opener || coba++ > 10) return tolak();
+  window.opener.postMessage({ mydevoMinta: true }, '*');
+  setTimeout(minta, 700);
+})();
 
 // Kode yang diketik (atau dari scanner USB) dikirim sama seperti hasil kamera
 var k = document.getElementById('k');
@@ -130,7 +153,6 @@ async function mulai() {
     setTimeout(ulang, 150);
   })();
 }
-mulai();
 </script>
 </body>
 </html>
