@@ -147,7 +147,7 @@
     <p id="kp">Memeriksa login…</p>
     <ol>
       <li>Login ke aplikasi MyDevo</li>
-      <li><span>Buka menu Transaksi, tekan <b>Scan Barcode</b></span></li>
+      <li><span>Buka menu Keranjang, tekan <b>Scan Barcode</b></span></li>
       <li><span>Tekan <b>Buka kamera scan</b></span></li>
     </ol>
   </div>
@@ -194,7 +194,7 @@
 <script>
 var v = document.getElementById('v'), m = document.getElementById('m');
 var menyimpan = false, menunggu = false, lama = {}, terakhir = '', waktu = 0, cv = document.createElement('canvas');
-// Selesai (HP) membuka keranjang, Keluar (komputer) membuka halaman Transaksi; lalu halaman kamera ditutup
+// Selesai (HP) membuka keranjang, Keluar (komputer) membuka menu Keranjang; lalu halaman kamera ditutup
 document.getElementById('x').onclick = function () {
   if (!window.opener) return window.close();
   window.opener.postMessage(window.matchMedia('(min-width:900px)').matches ? { mydevoKeluar: true } : { mydevoSelesai: true }, '*');
